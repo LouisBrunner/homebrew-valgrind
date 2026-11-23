@@ -17,9 +17,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-14, macos-15, macos-15-intel, macos-26]
+        os: [macos-15, macos-15-intel, macos-26, xcode-27]
+        include:
+          - might-crash: no
+          - os: macos-15
+            might-crash: yes
 
     runs-on: ${{ matrix.os }}
+    env:
+      HOMEBREW_I_ACKNOWLEDGE_THIS_MIGHT_CRASH_OR_DAMAGE_MY_COMPUTER: ${{ matrix.might-crash }}
 
     permissions:
       contents: read
@@ -30,16 +36,8 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-
       - uses: ./.github/actions/setup
-
       - name: install formula locally
         run: brew install --HEAD local/valgrind/valgrind
-        env:
-          # FIXME: needed for macos-15 (for now)
-          HOMEBREW_I_ACKNOWLEDGE_THIS_MIGHT_CRASH_OR_DAMAGE_MY_COMPUTER: yes
       - name: upgrade formula locally
         run: brew upgrade --fetch-HEAD local/valgrind/valgrind
-        env:
-          # FIXME: needed for macos-15 (for now)
-          HOMEBREW_I_ACKNOWLEDGE_THIS_MIGHT_CRASH_OR_DAMAGE_MY_COMPUTER: yes
