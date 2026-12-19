@@ -9,4 +9,5 @@ runs:
       shell: bash
       run: |
         brew tap-new local/valgrind
+        brew trust local/valgrind
         cp ./valgrind.rb "$(brew --repository)/Library/Taps/local/homebrew-valgrind/Formula/valgrind.rb"
