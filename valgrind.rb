@@ -59,6 +59,11 @@ class Valgrind < Formula
             args: ["-id", "/usr/lib/libSystem.B.dylib", "{{libexec}}/valgrind/libmySystem.so"]
         run "/usr/bin/codesign", args: ["--force", "--sign", "-", "{{libexec}}/valgrind/libmySystem.so"]
       end
+      if_path_exists "valgrind/libobjc.A.dylib", base: :libexec do
+        run "/usr/bin/install_name_tool",
+            args: ["-id", "/usr/lib/libobjc.A.dylib", "{{libexec}}/valgrind/libobjc.A.dylib"]
+        run "/usr/bin/codesign", args: ["--force", "--sign", "-", "{{libexec}}/valgrind/libobjc.A.dylib"]
+      end
     end
   end
 
