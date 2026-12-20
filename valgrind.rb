@@ -46,15 +46,17 @@ class Valgrind < Formula
     system "make", "install"
   end
 
-  def post_install
-    if OS.mac? && Hardware::CPU.arm?
+  post_install_steps do
+    on_macos do
       # Make sure that our fake libdyld has the correct install_name_tool,
       # this is done within the configure setup but overwritten by Homebrew
       # so we write it back **again**.
-      system "install_name_tool", "-id", "/usr/lib/system/libdyld.dylib", prefix / "libexec/valgrind/libmydyld.so"
-      system "codesign", "--force", "--sign", "-", prefix / "libexec/valgrind/libmydyld.so"
-      system "install_name_tool", "-id", "/usr/lib/libSystem.B.dylib", prefix / "libexec/valgrind/libmySystem.so"
-      system "codesign", "--force", "--sign", "-", prefix / "libexec/valgrind/libmySystem.so"
+      if_path_exists "valgrind/libmydyld.so", base: :libexec do # FIXME: can't test for arm64 so we check for the existence of the file instead
+        run "/usr/bin/install_name_tool", args: ["-id", "/usr/lib/system/libdyld.dylib", "{{libexec}}/valgrind/libmydyld.so"]
+        run "/usr/bin/codesign", args: ["--force", "--sign", "-", "{{libexec}}/valgrind/libmydyld.so"]
+        run "/usr/bin/install_name_tool", args: ["-id", "/usr/lib/libSystem.B.dylib", "{{libexec}}/valgrind/libmySystem.so"]
+        run "/usr/bin/codesign", args: ["--force", "--sign", "-", "{{libexec}}/valgrind/libmySystem.so"]
+      end
     end
   end
 
